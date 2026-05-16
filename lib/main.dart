@@ -1,43 +1,29 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'theme/app_theme.dart';
 import 'widgets/main_scaffold.dart';
 
 void main() {
-  runApp(const SilentInkApp());
+  runApp(
+    // ProviderScope è il contenitore di tutti i provider Riverpod.
+    // Deve wrappare l'intera app — di solito è il widget più esterno.
+    const ProviderScope(
+      child: SilentInkApp(),
+    ),
+  );
 }
 
-class SilentInkApp extends StatefulWidget {
+class SilentInkApp extends ConsumerWidget {
   const SilentInkApp({super.key});
 
-  // Questo pattern permette a qualsiasi widget figlio di
-  // chiamare SilentInkApp.of(context).toggleTheme() per cambiare tema
-  static _SilentInkAppState of(BuildContext context) =>
-      context.findAncestorStateOfType<_SilentInkAppState>()!;
-
   @override
-  State<SilentInkApp> createState() => _SilentInkAppState();
-}
-
-class _SilentInkAppState extends State<SilentInkApp> {
-  ThemeMode _themeMode = ThemeMode.dark; // default theme
-
-  void toggleTheme() {
-    setState(() {
-      _themeMode =
-          _themeMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
-    });
-  }
-
-  bool get isDark => _themeMode == ThemeMode.dark;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp(
-      title: 'Silent Ink',
+      title: 'SilentInk',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      themeMode: _themeMode,
+      themeMode: ThemeMode.dark,
       home: const MainScaffold(),
     );
   }

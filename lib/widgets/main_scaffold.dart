@@ -1,38 +1,42 @@
-import 'package:flutter/material.dart';
-import '../screens/home_screen.dart';
-import '../screens/search_screen.dart';
-import '../screens/profile_screen.dart';
-import '../screens/settings_screen.dart';
-import 'floating_nav_bar.dart';
+// lib/widgets/main_scaffold.dart
 
-class MainScaffold extends StatefulWidget {
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../navigation/adaptive_nav_bar.dart';
+import '../navigation/nav_bar_provider.dart';
+import '../router/router_provider.dart';
+
+class MainScaffold extends ConsumerWidget {
   const MainScaffold({super.key});
 
   @override
-  State<MainScaffold> createState() => _MainScaffoldState();
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    final router = ref.watch(routerProvider);
 
-class _MainScaffoldState extends State<MainScaffold> {
-  int _currentIndex = 0;
+    // Sincronizza l'indice visivo della navbar con la tab attiva,
+    // ma solo quando siamo sulle schermate root (non nei detail)
+    if (!router.hasDetail) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final navBar = ref.read(navBarProvider);
+        if (navBar.selectedIndex != router.rootIndex) {
+          ref.read(navBarProvider.notifier)
+              .selectIndexSilently(router.rootIndex);
+        }
+      });
+    }
 
-  final List<Widget> _screens = const [
-    HomeScreen(),
-    SearchScreen(),
-    ProfileScreen(),
-    SettingsScreen(),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
     return Scaffold(
-      // extendBody: true affinchè il body si estenda sotto la navbar
-      // necessario perché la nostra navbar è floating (non occupa spazio fisso)
       extendBody: true,
-      body: _screens[_currentIndex],
-      bottomNavigationBar: FloatingNavBar(
-        currentIndex: _currentIndex,
-        onTap: (index) => setState(() => _currentIndex = index),
+      body: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 280),
+        switchInCurve: Curves.easeOut,
+        switchOutCurve: Curves.easeIn,
+        child: KeyedSubtree(
+          key: ValueKey(router.currentKey),
+          child: router.current,
+        ),
       ),
+      bottomNavigationBar: const AdaptiveNavBar(),
     );
   }
 }
